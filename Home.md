@@ -27,7 +27,7 @@ Ensure that the LC922 is powered off and plug the USB into an empty port. Start 
 
 At the top of Petitboot, all the available boot options are listed. Using your navigation keys, scroll to the USB that you burned CentOS to. Once it is highlighted, hit `e` on your keyboard. Petitboot will enter a new interface, allowing you to edit the boot parameters.
 
-At the top of your screen, information about the USB is displayed. Make sure to write the UUID of the device (in 0000-00-00-00-00-00 format) down for safekeeping. Navigate to the field where the boot parameters can be edited, and clear it. Now, replace it with the following (replace the UUID with the one for your USB).
+At the top of your screen, information about the USB is displayed. Make sure to write the UUID of the device (in `0000-00-00-00-00-00` format) down for safekeeping. Navigate to the field where the boot parameters can be edited, and clear it. Now, replace it with the following (replace the UUID with the one for your USB).
 
 ```
 ro inst.stage2=hd:UUID=0000-00-00-00-00-00 inst.graphical console=tty0 console=hvc0
