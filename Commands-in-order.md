@@ -53,3 +53,100 @@ chmod +x /tmp/go-xcat
 ```
 /tmp/go-xcat install
 ```
+
+```
+source /etc/profile.d/xcat.sh
+```
+
+```
+chdef -t site dhcpinterfaces="xcatmn|enP2p1s0f0" 
+```
+
+```
+wget http://archive.kernel.org/centos-vault/altarch/7.6.1810/isos/power9/CentOS-7-power9-Everything-1810.iso
+```
+
+```
+copycds CentOS-7-power9-Everything-1810.iso
+```
+
+```
+lsdef -t osimage
+```
+
+```
+echo "export CHROOT=/install/netboot/centos7.6/ppc64le/compute/rootimg/" >> /root/.bashrc
+```
+
+```
+genimage centos7.6-ppc64le-netboot-compute
+```
+
+```
+yum-config-manager --installroot=$CHROOT --enable base
+```
+
+```
+cp /etc/yum.repos.d/epel.repo $CHROOT/etc/yum.repos.d 
+```
+
+```
+yum -y --installroot=$CHROOT install ntp 
+```
+
+```
+yum -y --installroot=$CHROOT install kernel 
+```
+
+```
+yum -y --installroot=$CHROOT install ipmitool
+```
+
+```
+echo "10.1.1.1:/home /home nfs nfsvers=3,nodev,nosuid,noatime 0 0" >> $CHROOT/etc/fstab
+```
+
+```
+exportfs -a
+```
+
+```
+systemctl restart nfs-server
+```
+
+```
+systemctl enable nfs-server
+```
+
+```
+chroot $CHROOT systemctl enable ntpd 
+```
+
+```
+echo "server 10.1.1.1" >> $CHROOT/etc/ntp.conf
+```
+
+```
+mkdir -p /install/custom/netboot
+```
+
+```
+chdef -t osimage -o  centos7.6-ppc64le-netboot-compute synclists="/install/custom/netboot/compute.synclist" 
+```
+
+```
+echo "/etc/passwd -> /etc/passwd" > /install/custom/netboot/compute.synclist
+```
+
+```
+echo "/etc/group -> /etc/group" >> /install/custom/netboot/compute.synclist 
+```
+
+```
+echo "/etc/shadow -> /etc/shadow" >> /install/custom/netboot/compute.synclist 
+```
+
+```
+packimage centos7.6-ppc64le-netboot-compute
+```
+
