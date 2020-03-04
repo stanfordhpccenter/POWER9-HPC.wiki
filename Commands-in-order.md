@@ -193,3 +193,7 @@ yum -y install ipmitool
 ```
 rpower compute reset
 ```
+
+```
+yum -y --installroot=$CHROOT install nano yum yum-utils
+```
