@@ -7,7 +7,7 @@ In this article, I will cover everything from installing the OS to configuring o
 # Table of Contents
 1. [Introduction](#Introduction)
 2. [Installing CentOS](#Installing-CentOS)
-3. [Installing xCAT](#Installing xCAT)
+3. [Installing xCAT](#Installing-xCAT)
 
 ## Introduction
 Our friends over at IBM lent the Stanford High Performance Computing Center a couple of incredible machines to test out. The master node (also functioning as a login node) is an IBM LC921 system while the AC921 will be our compute node.
