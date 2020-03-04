@@ -186,4 +186,10 @@ systemctl start dhcpd
 nodeset compute osimage=centos7.6-ppc64le-netboot-compute
 ```
 
+```
+yum -y install ipmitool
+```
 
+```
+rpower compute reset
+```
