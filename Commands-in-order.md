@@ -1,0 +1,27 @@
+```
+echo "171.64.116.130 hpcc-power9.stanford.edu" >> /etc/hosts
+```
+
+```
+echo "10.1.1.1 hpcc-power9.localdomain hpcc-power9" >> /etc/hosts
+```
+
+```
+perl -pi -e "s/SELINUX=enforcing/SELINUX=disabled/" /etc/selinux/config
+```
+
+```
+perl -pi -e "s/DEFROUTE=yes/DEFROUTE=no/" /etc/sysconfig/network-scripts/ifcfg-enP2p1s0f0
+```
+
+```
+reboot
+```
+
+```
+systemctl disable firewalld
+```
+
+```
+systemctl stop firewalld
+```
