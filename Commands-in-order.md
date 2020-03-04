@@ -150,3 +150,40 @@ echo "/etc/shadow -> /etc/shadow" >> /install/custom/netboot/compute.synclist
 packimage centos7.6-ppc64le-netboot-compute
 ```
 
+```
+mkdef -t node power9-compute-1 groups=compute,all ip=10.1.1.10 mac=70:e2:84:14:2b:cc netboot=petitboot \ arch=ppc64le bmc=10.1.1.11 bmcpassword=0penBmc \ mgt=ipmi serialport=0 serialspeed=115200
+```
+
+```
+chdef -t site domain=hpcc-power9.stanford.edu
+```
+
+```
+makehosts
+```
+
+```
+makenetworks
+```
+
+```
+makedhcp -n
+```
+
+```
+makedns -n
+```
+
+```
+systemctl enable dhcpd.service
+```
+
+```
+systemctl start dhcpd
+```
+
+```
+nodeset compute osimage=centos7.6-ppc64le-netboot-compute
+```
+
+
