@@ -199,7 +199,9 @@ yum -y --installroot=$CHROOT install nano yum yum-utils
 ```
 
 https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__rhelos_repo
+
 https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/osimage/rhels.html
+
 https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html#abstract
 
 steps taken:
