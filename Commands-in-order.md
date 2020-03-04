@@ -26,4 +26,14 @@ systemctl disable firewalld
 systemctl stop firewalld
 ```
 
-```systemctl enable ntpd.service```
+```
+systemctl enable ntpd.service
+```
+
+```
+echo "server time.stanford.edu" >> /etc/ntp.conf
+```
+
+```
+systemctl restart ntpd
+```
