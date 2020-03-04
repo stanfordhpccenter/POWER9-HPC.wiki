@@ -25,3 +25,5 @@ systemctl disable firewalld
 ```
 systemctl stop firewalld
 ```
+
+```systemctl enable ntpd.service```
