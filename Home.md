@@ -6,7 +6,7 @@ In this article, I will cover everything from installing the OS to configuring o
 
 # Table of Contents
 1. [Introduction](#Introduction)
-2. [Installing CentOS](#Installing CentOS)
+2. [Installing CentOS](#Installing-CentOS)
 3. [Installing xCAT](#Installing xCAT)
 
 ## Introduction
