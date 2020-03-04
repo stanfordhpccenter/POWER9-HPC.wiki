@@ -37,3 +37,19 @@ echo "server time.stanford.edu" >> /etc/ntp.conf
 ```
 systemctl restart ntpd
 ```
+
+```
+yum install https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+```
+
+```
+wget https://raw.githubusercontent.com/xcat2/xcat-core/master/xCAT-server/share/xcat/tools/go-xcat -O - >/tmp/go-xcat
+```
+
+```
+chmod +x /tmp/go-xcat
+```
+
+```
+/tmp/go-xcat install
+```
