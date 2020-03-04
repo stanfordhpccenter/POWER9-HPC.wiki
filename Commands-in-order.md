@@ -198,8 +198,12 @@ rpower compute reset
 yum -y --installroot=$CHROOT install nano yum yum-utils
 ```
 
+https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__rhelos_repo
+https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/osimage/rhels.html
+https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html#abstract
+
 steps taken:
-- install kernel-devel, kernel, kernel-tools, kernel-tools-libs, kernel-bootstrapper from this source (matches kernel version) (http://137.138.120.95/centos-altarch/7/os/power9/Packages/)
+- install kernel-devel, kernel, kernel-tools, kernel-tools-libs, kernel-bootstrapper from this source (matches kernel version) (http://137.138.120.95/centos-altarch/7/os/power9/Packages/) to the chroot environment
 - $ sudo cp /lib/udev/rules.d/40-redhat.rules /etc/udev/rules.d 
 $ sudo sed -i 's/SUBSYSTEM!="memory",.*GOTO="memory_hotplug_end"/SUBSYSTEM=="*", GOTO="memory_hotplug_end"/' /etc/udev/rules.d/40-redhat.rules
 - cp /opt/xcat/share/xcat/netboot/rh/compute.rhels7.ppc64le.postinstall /install/custom/netboot/compute.postinstall
