@@ -197,3 +197,14 @@ rpower compute reset
 ```
 yum -y --installroot=$CHROOT install nano yum yum-utils
 ```
+
+steps taken:
+- install kernel-devel, kernel, kernel-tools, kernel-tools-libs, kernel-bootstrapper from this source (matches kernel version) (http://137.138.120.95/centos-altarch/7/os/power9/Packages/)
+- $ sudo cp /lib/udev/rules.d/40-redhat.rules /etc/udev/rules.d 
+$ sudo sed -i 's/SUBSYSTEM!="memory",.*GOTO="memory_hotplug_end"/SUBSYSTEM=="*", GOTO="memory_hotplug_end"/' /etc/udev/rules.d/40-redhat.rules
+- cp /opt/xcat/share/xcat/netboot/rh/compute.rhels7.ppc64le.postinstall /install/custom/netboot/compute.postinstall
+- add /install/postscripts/cuda_power9_setup to the end of compute.postinstall
+- chdef -t osimage centos7.6-ppc64le-netboot-compute postinstall=/install/custom/netboot/compute.postinstall
+- add the correct repo from https://www.nvidia.com/content/DriverDownload-March2009/confirmation.php?url=/tesla/440.33.01/nvidia-driver-local-repo-rhel7-440.33.01-1.0-1.ppc64le.rpm&lang=us&type=Tesla to both the chroot environment via yum and the local machine
+- yum install nvidia-driver-latest-dkms  to the chroot environment
+- chroot $CHROOT systemctl enable nvidia-persistenced
