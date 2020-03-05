@@ -202,6 +202,7 @@ yum -y --installroot=$CHROOT install nano yum yum-utils
 install development tools on compute node so can compile?
 yes
 need to install specific glibc version in order for the compiler to work correctly (2.17-260-el6-ppc64le)
+for some reason, after installing development tools and glibc correct version, /usr/include doesn't show up on the actual compute node, but it's visible on the chroot environment
 ```
 
 ```
