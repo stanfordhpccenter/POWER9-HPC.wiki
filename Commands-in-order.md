@@ -205,7 +205,7 @@ https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/osimage/rhels.htm
 https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html#abstract
 
 steps taken:
-- install kernel-devel, kernel, kernel-tools, kernel-tools-libs, kernel-bootstrapper from this source (matches kernel version) (http://137.138.120.95/centos-altarch/7/os/power9/Packages/) to the chroot environment
+- install kernel-devel, kernel, kernel-tools, kernel-headers, kernel-tools-libs, kernel-bootstrapper from this source (matches kernel version) (http://137.138.120.95/centos-altarch/7/os/power9/Packages/) to the chroot environment
 - $ sudo cp /lib/udev/rules.d/40-redhat.rules /etc/udev/rules.d 
 $ sudo sed -i 's/SUBSYSTEM!="memory",.*GOTO="memory_hotplug_end"/SUBSYSTEM=="*", GOTO="memory_hotplug_end"/' /etc/udev/rules.d/40-redhat.rules
 - cp /opt/xcat/share/xcat/netboot/rh/compute.rhels7.ppc64le.postinstall /install/custom/netboot/compute.postinstall
