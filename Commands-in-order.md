@@ -198,6 +198,14 @@ rpower compute reset
 yum -y --installroot=$CHROOT install nano yum yum-utils
 ```
 
+**CUDA**
+install development tools on compute node so can compile?
+yes
+need to install specific glibc version in order for the compiler to work correctly (2.17-260-el6-ppc64le)
+```
+
+```
+
 **INFINIBAND**
 ```
 yum --installroot=$CHROOT groupinstall "Infiniband Support"
