@@ -198,6 +198,20 @@ rpower compute reset
 yum -y --installroot=$CHROOT install nano yum yum-utils
 ```
 
+**INFINIBAND**
+```
+yum --installroot=$CHROOT groupinstall "Infiniband Support"
+
+yum groupinstall "Infiniband Support"
+
+yum --installroot=$CHROOT install infiniband-diags perftest gperf
+yum install infiniband-diags perftest gperf
+
+systemctl enable rdma.service
+chroot $CHROOT systemctl enable rdma.service
+opensm service also needs to be enabled on restart
+```
+
 https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__rhelos_repo
 
 https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/osimage/rhels.html
