@@ -13,7 +13,7 @@ In this article, I will cover everything from installing the OS to configuring o
 6. [Installing the Slurm Job Scheduler](#Installing-the-Slurm-Job-Scheduler)
 7. [Adding Infiniband Support](#Adding-Infiniband-Support)
 8. [C/C++ Compilers](#C/C++-Compilers)
-9. [CUDA Support](#CUDA-Support]
+9. [CUDA Support](#CUDA-Support)
 
 ## Introduction
 Our friends over at IBM lent the Stanford High Performance Computing Center a couple of incredible machines to test out. The master node (also functioning as a login node) is an IBM LC921 system while the AC921 will be our compute node.
