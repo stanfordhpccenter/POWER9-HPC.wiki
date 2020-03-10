@@ -10,7 +10,7 @@ In this article, I will cover everything from installing the OS to configuring o
 3. [Configuring the BMC](#Configuring-the-BMC)
 4. [Installing xCAT](#Installing-xCAT)
 5. [Configuring xCAT Environment](#Configuring-xCAT-Environment)
-6. [Installing the Slurm Job Scheduler](#Installing-the-Slurm-Job Scheduler)
+6. [Installing the Slurm Job Scheduler](#Installing-the-Slurm-Job-Scheduler)
 7. [Adding Infiniband Support](#Adding-Infiniband-Support)
 8. [C/C++ Compilers](#C/C++-Compilers)
 9. [CUDA Support](#CUDA-Support]
