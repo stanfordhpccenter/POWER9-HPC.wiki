@@ -53,8 +53,6 @@ xCAT is software that allows you to manage the stateless deployment of nodes wit
 
 For the next commands, I will be using the following shortcuts to represent hostnames, IP addresses, and other information:
 
-- efe
-- fefe
 - 
 
 To get started with the installation process, log onto your new master node and run the following commands.
@@ -101,6 +99,76 @@ systemctl enable ntpd.service
 echo "server NTP_SERVER" >> /etc/ntp.conf"
 echo systemctl restart ntpd
 ```
-***
 
-***
+Now, we will start configuring xCAT for node provisioning.
+
+Register the local network interface for DHCP:
+
+```
+chdef -t site dhcpinterfaces="xcatmn|MASTER_LOCAL_INTERFACE"
+```
+
+Transfer the `CentOS-7-power9-Everything-1810.iso` file that you installed on the computer to the master node. Generate the initial operating system image using this command:
+
+```
+copycds /root/CentOS-7-power9-Everything-1810.iso
+```
+
+Of course, the path that follows `copycds` will depend on where you copied the ISO file to.
+
+To verify that the base image has been generated, run
+
+```
+lsdef -t osimage
+```
+
+and the output should resemble the following:
+
+```
+centos7.6-ppc64le-install-compute  (osimage)
+centos7.6-ppc64le-netboot-compute  (osimage)
+centos7.6-ppc64le-statelite-compute  (osimage)
+```
+
+Because xCAT utilizes a chroot environment to facilitate the modification of the operating systems, it will be useful to store the location of this environment on the master node.
+
+Add the following to `~/.bashrc` or the equivalent file, and modify it depending on the operating system and architecture.
+
+```
+export CHROOT=/install/netboot/centos7.6/ppc64le/compute/rootimg/
+```
+
+To generate the chroot environment inside the respective folder, run
+
+```
+genimage centos7.6-ppc64le-netboot-compute
+```
+
+Now, enable the Yum package manager for the chroot environment:
+
+```
+yum-config-manager --installroot=$CHROOT --enable base 
+cp /etc/yum.repos.d/epel.repo $CHROOT/etc/yum.repos.d
+```
+
+Install packages that will be necessary on the compute node:
+
+```
+yum -y --installroot=$CHROOT install ntp kernel ipmitool
+```
+
+Enable the time server on the compute node:
+
+```
+chroot $CHROOT systemctl enable ntpd 
+echo "server MASTER_INTERNAL_IP" >> $CHROOT/etc/ntp.conf
+```
+
+There are a number of files that you may want to sync from the master to the compute node. xCAT handles this by reading from a synclist. We are going to place this file in `/install/custom/netboot`.
+
+```
+mkdir -p /install/custom/netboot
+chdef -t osimage -o  centos7.6-ppc64le-netboot-compute synclists="/install/custom/netboot/compute.synclist" 
+echo "/etc/passwd -> /etc/passwd" > /install/custom/netboot/compute.synclist 
+echo "/etc/group -> /etc/group" >> /install/custom/netboot/compute.synclist 
+echo "/etc/shadow -> /etc/shadow" >> /install/custom/netboot/compute.synclist 
