@@ -9,6 +9,7 @@ In this article, I will cover everything from installing the OS to configuring o
 2. [Installing CentOS](#Installing-CentOS)
 3. [Configuring the BMC](#Configuring-the-BMC)
 4. [Installing xCAT](#Installing-xCAT)
+5. [Configuring xCAT Environment)[#Configuring-xCAT-Environment]
 
 ## Introduction
 Our friends over at IBM lent the Stanford High Performance Computing Center a couple of incredible machines to test out. The master node (also functioning as a login node) is an IBM LC921 system while the AC921 will be our compute node.
@@ -58,7 +59,7 @@ Start the compute node, and following the initial boot process, it will enter Pe
 
 For the compute node, I'll be using the following configuration:
 
-- IP Address: 10.1.1.11 (known as COMPUTE_BMC_IP in the instructions down below)
+- IP Address: 10.1.1.11 (known as `COMPUTE_BMC_IP` in the instructions down below)
 - Netmask: 255.0.0.0
 - Gateway: 10.1.1.1
 
@@ -72,7 +73,7 @@ ipmitool lan set 1 defgw ipaddr 10.1.1.1
 ipmitool mc reset cold
 ```
 
-After running the last command, the system will hang for a couple minutes as the process reinitializes. Once that it over, run `ipmitool lan print 1` to confirm the changes.
+After running the last command, the system will hang for a couple minutes as the process reinitializes. Once that is over, run `ipmitool lan print 1` to confirm the changes.
 
 ## Installing xCAT
 
@@ -118,6 +119,8 @@ Now, run the script:
 ```bash
 /tmp/go-xcat install
 ```
+
+## Configuring xCAT Environment
 
 Your HPC system will need to have an accurate clock throughout all nodes; enabling NTP on your machine and selecting an appropriate time server is an essential start of the process. If your institution has their own time server, I would recommend using that one, otherwise, using `time.nist.gov` is a safe bet.
 
