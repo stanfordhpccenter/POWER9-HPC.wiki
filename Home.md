@@ -172,3 +172,43 @@ chdef -t osimage -o  centos7.6-ppc64le-netboot-compute synclists="/install/custo
 echo "/etc/passwd -> /etc/passwd" > /install/custom/netboot/compute.synclist 
 echo "/etc/group -> /etc/group" >> /install/custom/netboot/compute.synclist 
 echo "/etc/shadow -> /etc/shadow" >> /install/custom/netboot/compute.synclist 
+```
+
+Once this process is completed, the chroot environment can be packed into an image:
+
+```
+packimage centos7.6-ppc64le-netboot-compute
+```
+
+Now, depending on how many compute nodes you would like to configure, the following command will vary.
+
+```
+mkdef -t node COMPUTE_NODE_NAME groups=compute,all ip=COMPUTE_LOCAL_IP mac=COMPUTE_LOCAL_MAC netboot=petitboot \ arch=ppc64le bmc=COMPUTE_BMC_IP bmcpassword=0penBmc \ mgt=ipmi serialport=0 serialspeed=115200
+```
+
+Before running this command, make sure to identify the local interface you would like to use on the compute node, as having the correct MAC address will matter as you set it up. In addition, having the BMC configured correctly is important as you can control the node's power from the master.
+
+Add the master node's hostname to the xCAT database for network-wide name resolution.
+
+```
+chdef -t site domain=MASTER_HOSTNAME
+```
+
+Now, the following commands will configure the network records in preparation for the first boot of the compute node:
+
+```
+makehosts
+makenetworks
+makedhcp -n
+makedns -n
+systemctl enable dhcpd.service
+systemctl start dhcpd
+```
+
+To match the node definition created with `mkdef` with the chroot environment, run:
+
+```
+nodeset compute osimage=centos7.6-ppc64le-netboot-compute
+```
+
+After successfully running those commands, run `rpower compute reset` to reboot the compute node and boot into the new operating system.
