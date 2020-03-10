@@ -252,3 +252,9 @@ yum install ipmitool
 ```
 
 After successfully running those commands, run `rpower compute reset` to reboot the compute node and boot into the new operating system.
+
+## Installing the Slurm Job Scheduler
+
+Now that we have a simple operating system running, it's time to install software that will allow us to run programs on the cluster. First, let's install Slurm, an open source job scheduler that is incredibly useful when submitting jobs throughout a cluster.
+
+
