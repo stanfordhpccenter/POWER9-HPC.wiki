@@ -7,7 +7,8 @@ In this article, I will cover everything from installing the OS to configuring o
 # Table of Contents
 1. [Introduction](#Introduction)
 2. [Installing CentOS](#Installing-CentOS)
-3. [Installing xCAT](#Installing-xCAT)
+3. [Configuring the BMC](#Configuring-the-BMC)
+4. [Installing xCAT](#Installing-xCAT)
 
 ## Introduction
 Our friends over at IBM lent the Stanford High Performance Computing Center a couple of incredible machines to test out. The master node (also functioning as a login node) is an IBM LC921 system while the AC921 will be our compute node.
@@ -46,6 +47,32 @@ After all your settings are set the way you like, click "Begin Installation." Th
 The installation process will take between 15 and 30 minutes. The computer will reboot and you may unplug the USB from the machine. Depending on how the boot order is configured in Petitboot, you may need to change the top of the device sequence to match the hard drive you installed CentOS on.
 
 After the LC922 successfully boots up, you should be able to log in with the user you created.
+
+## Configuring the BMC
+
+The Base Management Controller, or BMC, is an integral part of controlling compute nodes remotely. You can restart, and power on/off the system from anywhere. For this example, I will be using the AC922 system.
+
+Before getting started, be sure to identify the BMC interface on the compute node and plug an ethernet cable into the master node.
+
+Start the compute node, and following the initial boot process, it will enter Petitboot. Stop the boot there and enter the Petitboot console.
+
+For the compute node, I'll be using the following configuration:
+
+- IP Address: 10.1.1.11 (known as COMPUTE_BMC_IP in the instructions down below)
+- Netmask: 255.0.0.0
+- Gateway: 10.1.1.1
+
+Once you are in the console, run the following commands to set the static IP for the BMC interface:
+
+```
+ipmitool lan set 1 ipsrc static
+ipmitool lan set 1 ipaddr 10.1.1.11
+ipmitool lan set 1 netmask 255.0.0.0
+ipmitool lan set 1 defgw ipaddr 10.1.1.1
+ipmitool mc reset cold
+```
+
+After running the last command, the system will hang for a couple minutes as the process reinitializes. Once that it over, run `ipmitool lan print 1` to confirm the changes.
 
 ## Installing xCAT
 
@@ -209,6 +236,12 @@ To match the node definition created with `mkdef` with the chroot environment, r
 
 ```
 nodeset compute osimage=centos7.6-ppc64le-netboot-compute
+```
+
+Install IPMItool in order to control the compute node's power:
+
+```
+yum install ipmitool
 ```
 
 After successfully running those commands, run `rpower compute reset` to reboot the compute node and boot into the new operating system.
