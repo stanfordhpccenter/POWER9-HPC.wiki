@@ -365,4 +365,4 @@ Install Slurm onto the compute node (via chroot environment):
 yum --installroot=$CHROOT install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm
 ```
 
-** Walk back and run all the munge commands (permissions, creating  folders) on the compute node. Then, finish the slurm installation as outlined on the site and get slurm.conf from cluster.md
+** Walk back and run all the munge commands (permissions, creating  folders) on the compute node. Then, finish the slurm installation as outlined on the site and get slurm.conf from cluster.md**
