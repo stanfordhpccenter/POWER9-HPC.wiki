@@ -328,7 +328,6 @@ Because Slurm needs to be installed from source, it makes sense to create a temp
 
 ```
 mkdir -p /tmp/slurm
-
 ```
 
 The latest version of the Slurm source code can be found on [this page](https://www.schedmd.com/downloads.php). For this guide, we will be using version 20.02.
@@ -365,3 +364,4 @@ Install Slurm onto the compute node (via chroot environment):
 ```
 yum --installroot=$CHROOT install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm
 ```
+
