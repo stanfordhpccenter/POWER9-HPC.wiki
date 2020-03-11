@@ -257,4 +257,111 @@ After successfully running those commands, run `rpower compute reset` to reboot 
 
 Now that we have a simple operating system running, it's time to install software that will allow us to run programs on the cluster. First, let's install Slurm, an open source job scheduler that is incredibly useful when submitting jobs throughout a cluster.
 
+First, install the MariaDB database engine to store the accounting information for Slurm.
 
+```
+yum install mariadb-server mariadb-devel
+```
+
+Now you can create the users that Slurm, and a dependency (Munge, which handles authentication for submitted jobs).
+
+```
+export MUNGEUSER=1001
+groupadd -g $MUNGEUSER munge
+useradd  -m -c "MUNGE Uid 'N' Gid Emporium" -d /var/lib/munge -u $MUNGEUSER -g munge  -s /sbin/nologin munge
+
+export SLURMUSER=1002
+groupadd -g $SLURMUSER slurm
+useradd  -m -c "SLURM workload manager" -d /var/lib/slurm -u $SLURMUSER -g slurm  -s /bin/bash slurm
+```
+
+Depending on how GIDs are allocated on the system, you may need to modify `MUNGEUSER` and `SLURMUSER`. Check which GIDs are being currently used, run `getent group`.
+
+
+Install Munge: 
+
+```
+yum install munge munge-libs munge-devel
+```
+
+Now we can start configuring the Munge set up. Create a secret key on the master node using `rng-tools`:
+
+```
+yum install rng-tools
+rngd -r /dev/urandom
+
+/usr/sbin/create-munge-key -r
+dd if=/dev/urandom bs=1 count=1024 > /etc/munge/munge.key
+chown munge: /etc/munge/munge.key
+chmod 400 /etc/munge/munge.key
+```
+
+We can add this secret key to the synclist we created earlier:
+
+```
+echo "/etc/munge/munge.key -> /etc/munge/munge.key" > /install/custom/netboot/compute.synclist 
+```
+
+From the chroot environment, we can fix the permissions for the Munge files:
+
+```
+chown -R munge: /etc/munge/ /var/log/munge/
+chmod 0700 /etc/munge/ /var/log/munge/
+```
+
+Enable the Munge service on start:
+
+```
+systemctl enable munge
+systemctl start munge
+```
+
+After these steps, Munge should be successfully installed, and we can now proceed with the installation of Slurm on the system.
+
+Install Slurm dependencies:
+
+```
+yum install openssl openssl-devel pam-devel numactl numactl-devel hwloc hwloc-devel lua lua-devel readline-devel rrdtool-devel ncurses-devel man2html libibmad libibumad
+```
+
+Because Slurm needs to be installed from source, it makes sense to create a temporary directory to store all the files:
+
+```
+mkdir -p /tmp/slurm
+
+```
+
+The latest version of the Slurm source code can be found on [this page](https://www.schedmd.com/downloads.php). For this guide, we will be using version 20.02.
+
+```
+cd /tpm/slurm
+wget https://download.schedmd.com/slurm/slurm-20.02.0.tar.bz2
+```
+
+Install the `rpm-build` package, which will allow for easier compilation of the bz2 file. There are a few additional packages that will facilitate the process.
+
+```
+yum install rpm-build
+yum groupinstall "Development Tools"
+yum install python36 perl-ExtUtils-MakeMaker
+```
+
+Now, compile Slurm:
+
+```
+rpmbuild -ta slurm-20.02.0.tar.bz2 slurm-20.02.0.tar.bz2
+```
+
+This should take a few minutes, and once it's done compiling, change into this directory: `cd /root/rpmbuild/RPMS/ppc64le/`. In here, you will find all the Slurm rpms that can be used for install with yum.
+
+Install Slurm onto the master node:
+
+```
+yum install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmctld-20.02.0-1.el7.ppc64le.rpm
+```
+
+Install Slurm onto the compute node (via chroot environment):
+
+```
+yum --installroot=$CHROOT install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm
+```
