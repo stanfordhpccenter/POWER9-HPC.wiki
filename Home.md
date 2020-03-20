@@ -306,12 +306,13 @@ From the chroot environment, we can fix the permissions for the Munge files:
 
 ```
 chown -R munge: /etc/munge/ /var/log/munge/
-chmod 0700 /etc/munge/ /var/log/munge/
+chmod 0700 $CHROOT/etc/munge/ $CHROOT/var/log/munge/
 ```
 
 Enable the Munge service on start:
 
 ```
+chroot $CHROOT systemctl enable munge
 systemctl enable munge
 systemctl start munge
 ```
