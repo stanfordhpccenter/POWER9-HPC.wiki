@@ -451,3 +451,34 @@ To run a quick example job on the compute node, run `srun hostname`, which shoul
 That's it! Now you have a phenomenal and incredibly useful job scheduler installed on your cluster!
 
 ## Adding InfiniBand Support
+
+If you want nodes to be able to communicate with one another with high throughput and low latency, InfiniBand (IB) is the perfect technology. First, ensure that you have IB network cards installed on all the nodes that you want.
+
+Now, we can install the software necessary to set up IB on both the master and compute nodes.
+
+```
+yum groupinstall "Infiniband Support"
+yum groupinstall --installroot=$CHROOT "Infiniband Support"
+```
+
+Install (optional) packages for network diagnosis:
+
+```
+yum install infiniband-diags perftest gperf
+yum install --installroot=$CHROOT infiniband-diags perftest gperf
+```
+
+IB requires the `rdma` and `opensm` to begin at startup:
+
+```
+systemctl enable rdma
+systemctl enable opensm
+chroot $CHROOT systemctl enable rdma
+chroot $CHROOT systemctl enable opensm
+```
+
+Reboot the system in order to load kernel modules and load `rdma` and `opensm`.
+
+```
+reboot
+```
