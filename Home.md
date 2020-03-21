@@ -278,10 +278,11 @@ useradd  -m -c "SLURM workload manager" -d /var/lib/slurm -u $SLURMUSER -g slurm
 Depending on how GIDs are allocated on the system, you may need to modify `MUNGEUSER` and `SLURMUSER`. Check which GIDs are being currently used, run `getent group`.
 
 
-Install Munge: 
+Install Munge on both the master and chroot environment:
 
 ```
 yum install munge munge-libs munge-devel
+yum install --installroot=$CHROOT munge munge-libs munge-devel
 ```
 
 Now we can start configuring the Munge set up. Create a secret key on the master node using `rng-tools`:
@@ -304,9 +305,10 @@ echo "/etc/munge/munge.key -> /etc/munge/munge.key" >> /install/custom/netboot/c
 
 From the chroot environment, we can fix the permissions for the Munge files:
 
+** ON CHROOT **
 ```
-chown -R munge: /etc/munge/ /var/log/munge/
-chmod 0700 $CHROOT/etc/munge/ $CHROOT/var/log/munge/
+chown -R munge: /etc/munge/ /var/log/munge/ /var/lib/munge/
+chmod 0700 /etc/munge/ /var/log/munge/ /var/lib/munge
 ```
 
 Enable the Munge service on start:
@@ -323,6 +325,8 @@ Install Slurm dependencies:
 
 ```
 yum install openssl openssl-devel pam-devel numactl numactl-devel hwloc hwloc-devel lua lua-devel readline-devel rrdtool-devel ncurses-devel man2html libibmad libibumad
+
+yum install --installroot=$CHROOT openssl openssl-devel pam-devel numactl numactl-devel hwloc hwloc-devel lua lua-devel readline-devel rrdtool-devel ncurses-devel man2html libibmad libibumad
 ```
 
 Because Slurm needs to be installed from source, it makes sense to create a temporary directory to store all the files:
@@ -366,4 +370,78 @@ Install Slurm onto the compute node (via chroot environment):
 yum --installroot=$CHROOT install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm
 ```
 
-** Walk back and run all the munge commands (permissions, creating  folders) on the compute node. Then, finish the slurm installation as outlined on the site and get slurm.conf from cluster.md**
+After installing Slurm, you will need to configure its settings to match your environment. Luckily, the developers of the project have set up a [website](https://slurm.schedmd.com/configurator.easy.html) that allows you to generate a simple config file. For posterity, here is the one we are using at HPCC:
+
+```
+SlurmctldHost=hpcc-power9
+
+MpiDefault=none
+ProctrackType=proctrack/pgid
+ReturnToService=2
+SlurmctldPidFile=/var/run/slurmctld.pid
+SlurmdPidFile=/var/run/slurmd.pid
+SlurmdSpoolDir=/var/spool/slurmd
+SlurmUser=slurm
+StateSaveLocation=/var/spool/slurmd
+SwitchType=switch/none
+TaskPlugin=task/none
+
+SchedulerType=sched/backfill
+SelectType=select/linear
+
+AccountingStorageType=accounting_storage/none
+ClusterName=cluster
+JobAcctGatherType=jobacct_gather/none
+
+SlurmctldLogFile=/var/log/slurmctld.log
+SlurmdLogFile=/var/log/slurmd.log
+
+# COMPUTE NODES
+NodeName=power9-compute-1 CPUs=128 Sockets=2 CoresPerSocket=16 ThreadsPerCore=4 State=UNKNOWN
+PartitionName=main Nodes=power9-compute-1 Default=YES MaxTime=INFINITE State=UP
+```
+
+When determining info such as sockets, CPUs, etc, you can run `lscpu` on the compute node to find it.
+
+Save the file to `/etc/slurm/slurm.conf` (create directory if it doesn't exist), and add it to the synclist:
+
+```
+echo "/etc/slurm/slurm.conf -> /etc/slurm/slurm.conf" >> /install/custom/netboot/compute.synclist 
+```
+
+Configure permissions for Slurm log files on the master node:
+
+```
+mkdir /var/spool/slurmctld
+chown slurm: /var/spool/slurmctld
+chmod 755 /var/spool/slurmctld
+touch /var/log/slurmctld.log
+chown slurm: /var/log/slurmctld.log
+touch /var/log/slurm_jobacct.log /var/log/slurm_jobcomp.log
+chown slurm: /var/log/slurm_jobacct.log /var/log/slurm_jobcomp.log
+```
+** ON CHROOT **
+
+Now for the chroot environment:
+
+```
+mkdir /var/spool/slurmd
+chown slurm: /var/spool/slurmd
+chmod 755 /var/spool/slurmd
+touch /var/log/slurmd.log
+chown slurm: /var/log/slurmd.log
+```
+
+To verify that you can see your compute node on Slurm, run `sinfo`. Output should look similar to this:
+
+```
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+main*        up   infinite      1   idle power9-compute-1
+```
+
+To run a quick example job on the compute node, run `srun hostname`, which should just output the hostname of the compute node.
+
+That's it! Now you have a phenomenal and incredibly useful job scheduler installed on your cluster!
+
+
+** Walk back and run all the munge commands (permissions, creating  folders) on the compute node. 
