@@ -432,7 +432,14 @@ touch /var/log/slurmd.log
 chown slurm: /var/log/slurmd.log
 ```
 
-To verify that you can see your compute node on Slurm, run `sinfo`. Output should look similar to this:
+Apply the changes to the compute image, and restart the server:
+
+```
+packimage centos7.6-ppc64le-netboot-compute
+rpower compute reset
+```
+
+Once the node is up and running again, you can verify that the node has been successfully configured by running `sinfo`. Output should look similar to this:
 
 ```
 PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
@@ -443,5 +450,4 @@ To run a quick example job on the compute node, run `srun hostname`, which shoul
 
 That's it! Now you have a phenomenal and incredibly useful job scheduler installed on your cluster!
 
-
-** Walk back and run all the munge commands (permissions, creating  folders) on the compute node. 
+## Adding InfiniBand Support
