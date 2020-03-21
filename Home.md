@@ -203,7 +203,7 @@ There are a number of files that you may want to sync from the master to the com
 ```
 mkdir -p /install/custom/netboot
 chdef -t osimage -o  centos7.6-ppc64le-netboot-compute synclists="/install/custom/netboot/compute.synclist" 
-echo "/etc/passwd -> /etc/passwd" > /install/custom/netboot/compute.synclist 
+echo "/etc/passwd -> /etc/passwd" >> /install/custom/netboot/compute.synclist 
 echo "/etc/group -> /etc/group" >> /install/custom/netboot/compute.synclist 
 echo "/etc/shadow -> /etc/shadow" >> /install/custom/netboot/compute.synclist 
 ```
@@ -299,7 +299,7 @@ chmod 400 /etc/munge/munge.key
 We can add this secret key to the synclist we created earlier:
 
 ```
-echo "/etc/munge/munge.key -> /etc/munge/munge.key" > /install/custom/netboot/compute.synclist 
+echo "/etc/munge/munge.key -> /etc/munge/munge.key" >> /install/custom/netboot/compute.synclist 
 ```
 
 From the chroot environment, we can fix the permissions for the Munge files:
