@@ -305,10 +305,9 @@ echo "/etc/munge/munge.key -> /etc/munge/munge.key" >> /install/custom/netboot/c
 
 From the chroot environment, we can fix the permissions for the Munge files:
 
-** ON CHROOT **
 ```
-chown -R munge: /etc/munge/ /var/log/munge/ /var/lib/munge/
-chmod 0700 /etc/munge/ /var/log/munge/ /var/lib/munge
+chroot $CHROOT chown -R munge: /etc/munge/ /var/log/munge/ /var/lib/munge/
+chroot $CHROOT chmod 0700 /etc/munge/ /var/log/munge/ /var/lib/munge
 ```
 
 Enable the Munge service on start:
@@ -425,11 +424,11 @@ chown slurm: /var/log/slurm_jobacct.log /var/log/slurm_jobcomp.log
 Now for the chroot environment:
 
 ```
-mkdir /var/spool/slurmd
-chown slurm: /var/spool/slurmd
-chmod 755 /var/spool/slurmd
-touch /var/log/slurmd.log
-chown slurm: /var/log/slurmd.log
+mkdir $CHROOT/var/spool/slurmd
+chroot $CHROOT chown slurm: /var/spool/slurmd
+chroot $CHROOT chmod 755 /var/spool/slurmd
+touch $CHROOT/var/log/slurmd.log
+chroot $CHROOT chown slurm: /var/log/slurmd.log
 ```
 
 Apply the changes to the compute image, and restart the server:
@@ -533,6 +532,12 @@ makenetworks
 makedhcp -n
 ```
 
+As always, apply the changes to the compute image and restart the node:
+
+```
+packimage centos7.6-ppc64le-netboot-compute
+rpower compute reset
+```
 
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
