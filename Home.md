@@ -369,6 +369,13 @@ Install Slurm onto the compute node (via chroot environment):
 yum --installroot=$CHROOT install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm
 ```
 
+Enable Slurm on startup:
+
+```
+systemctl enable slurmctld
+chroot $CHROOT systemctl enable slurmd
+```
+
 After installing Slurm, you will need to configure its settings to match your environment. Luckily, the developers of the project have set up a [website](https://slurm.schedmd.com/configurator.easy.html) that allows you to generate a simple config file. For posterity, here is the one we are using at HPCC:
 
 ```
@@ -550,3 +557,6 @@ If you don't receive any output or get connection/timeout errors, be sure to rev
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
 2. [Sloth Paradise - How to Install Slurm on CentOS 7 Cluster](https://www.slothparadise.com/how-to-install-slurm-on-centos-7-cluster/)
+
+## TODO:
+- Make `service` and `systemctl` consistent throughout
