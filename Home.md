@@ -482,3 +482,53 @@ Reboot the system in order to load kernel modules and load `rdma` and `opensm`.
 ```
 reboot
 ```
+
+After it restarts, verify the status of `rdma` and `opensm`:
+
+```
+service rdma status
+service opensm status
+```
+
+Check that the IB port is up and running using `ibhosts`, you should see an output similar to:
+
+```
+Ca	: 0xec0d9a03008edc50 ports 1 "hpcc-power9 mlx5_0"
+```
+
+Now, we need to set the configuration for the IB interface, `ib0`. Navigate to ` /etc/sysconfig/network-scripts` on the master node and you should see a file named `ifcfg-ib0`. Open it with your preferred editor and edit it. This is the file we are using, but feel free to change it in accordance with your preferences.
+
+```
+DEVICE=ib0
+TYPE=infiniband
+BOOTPROTO=static
+IPADDR=192.168.1.1
+NETMASK=255.255.0.0
+NETWORK=192.168.0.0
+ONBOOT=yes
+NM_CONTROLLED=no
+DEFROUTE=no
+UUID=
+```
+
+Restart the network, and run ifconfig. You should see the `ib0` interface with the correct IP Address, netmask, etc:
+
+```
+service network restart
+ifconfig
+```
+
+Once IB is configured on the master node, we can add it to the xCAT configuration (change commands based on your specific network config):
+
+```
+chdef -t network -o ib0 mask=255.255.0.0 net=192.168.1.1
+chdef compute -p postbootscripts=confignics 
+chdef power9-compute-1 nicips.ib0=192.168.1.2 nictypes.ib0="InfiniBand" nicnetworks.ib0=ib0
+```
+
+The IP Address for the IB interface on the compute node will be `192.168.1.2`. Now, we need to regenerate the network configuration files for xCAT:
+
+```
+makenetworks
+makedhcp -n
+```
