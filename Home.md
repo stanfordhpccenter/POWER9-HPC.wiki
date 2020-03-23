@@ -20,7 +20,7 @@ Our friends over at IBM lent the Stanford High Performance Computing Center a co
 
 While the systems came preinstalled with RHEL, at the HPCC we use open source software whenever possible, so we will be using CentOS 7 for this cluster.
 
-As I went through the first tests with the LC921, I discovered that the CentOS 7.7 ISO provided through the official channels was not compatible with the machine. Thus, we will be using the 7.6 ISO to start, the OS can be updated to the latest version of CentOS 7 once the initial steps to install the OS are taken.
+As I went through the first tests with the LC921, I discovered that the CentOS 7.7 ISO provided through the official channels was not compatible with the machine. Thus, we will be using the 7.6 ISO.
 
 Before we do anything, make sure that both your master and compute nodes are plugged in and ready to go!
 
@@ -55,7 +55,7 @@ After the LC922 successfully boots up, you should be able to log in with the use
 
 ## Configuring the BMC
 
-The Base Management Controller, or BMC, is an integral part of controlling compute nodes remotely. You can restart, and power on/off the system from anywhere. For this example, I will be using the AC922 system.
+The Base Management Controller, or BMC, is an integral part of controlling compute nodes remotely. You can restart, and power on/off the system from anywhere. For this example, I will be configuring the BMC on the AC922 system.
 
 Before getting started, be sure to identify the BMC interface on the compute node and plug an ethernet cable into the master node.
 
@@ -71,9 +71,9 @@ Once you are in the console, run the following commands to set the static IP for
 
 ```
 ipmitool lan set 1 ipsrc static
-ipmitool lan set 1 ipaddr 10.1.1.11
+ipmitool lan set 1 ipaddr `COMPUTE_BMC_IP`
 ipmitool lan set 1 netmask 255.0.0.0
-ipmitool lan set 1 defgw ipaddr 10.1.1.1
+ipmitool lan set 1 defgw ipaddr `COMPUTE_BMC_IP`
 ipmitool mc reset cold
 ```
 
@@ -81,19 +81,16 @@ After running the last command, the system will hang for a couple minutes as the
 
 ## Installing xCAT
 
-xCAT is software that allows you to manage the stateless deployment of nodes with ease. [Describe it more and say why it's important].
+xCAT is software that allows you to manage the stateless deployment of nodes with ease.
 
-For the next commands, I will be using the following shortcuts to represent hostnames, IP addresses, and other information:
-
-- 
+First, identify the hostname and IP addresses of both the master node and compute node. In the commands below, they will be represented by variables such as `EXTERNAL_IP` for the master node.
 
 To get started with the installation process, log onto your new master node and run the following commands.
 
 ```bash
-echo "MASTER_IP MASTER_HOSTNAME" >> /etc/hosts"
-echo "LOCAL_IP LOCAL_HOSTNAME.localdomain LOCAL_HOSTNAME >> /etc/hosts"
+echo "EXTERNAL_IP HOSTNAME" >> /etc/hosts"
+echo "INTERNAL_IP HOSTNAME.localdomain HOSTNAME >> /etc/hosts"
 ```
-
 
 xCAT relies on network protocols that your default firewall rules may prevent from working correctly. The firewall service on the master node must be disabled.
 
@@ -103,7 +100,7 @@ systemctl stop firewalld
 reboot
 ```
 
-Once your machine reboot and you can verify that the firewall is disabled by running `sestatus`, xCAT can be installed.
+Once your machine reboots and you can verify that the firewall is disabled by running `sestatus`, xCAT can be installed.
 
 First, add the [EPEL repository](https://fedoraproject.org/wiki/EPEL):
 
@@ -118,7 +115,7 @@ wget https://raw.githubusercontent.com/xcat2/xcat-core/master/xCAT-server/share/
 chmod +x /tmp/go-xcat
 ```
 
-Now, run the script:
+Run the script:
 
 ```bash
 /tmp/go-xcat install
@@ -136,16 +133,16 @@ echo systemctl restart ntpd
 
 Now, we will start configuring xCAT for node provisioning.
 
-Register the local network interface for DHCP:
+Register the internal network interface for DHCP:
 
 ```
-chdef -t site dhcpinterfaces="xcatmn|MASTER_LOCAL_INTERFACE"
+chdef -t site dhcpinterfaces="xcatmn|INTERNAL_INTERFACE"
 ```
 
 Transfer the `CentOS-7-power9-Everything-1810.iso` file that you installed on the computer to the master node. Generate the initial operating system image using this command:
 
 ```
-copycds /root/CentOS-7-power9-Everything-1810.iso
+copycds ~/CentOS-7-power9-Everything-1810.iso
 ```
 
 Of course, the path that follows `copycds` will depend on where you copied the ISO file to.
@@ -164,7 +161,7 @@ centos7.6-ppc64le-netboot-compute  (osimage)
 centos7.6-ppc64le-statelite-compute  (osimage)
 ```
 
-Because xCAT utilizes a chroot environment to facilitate the modification of the operating systems, it will be useful to store the location of this environment on the master node.
+Because xCAT utilizes a chroot environment as the assembly location of the operating system, it will be useful to store the location of this environment on the master node.
 
 Add the following to `~/.bashrc` or the equivalent file, and modify it depending on the operating system and architecture.
 
@@ -188,14 +185,14 @@ cp /etc/yum.repos.d/epel.repo $CHROOT/etc/yum.repos.d
 Install packages that will be necessary on the compute node:
 
 ```
-yum -y --installroot=$CHROOT install ntp kernel ipmitool
+yum install ntp kernel ipmitool --installroot=$CHROOT
 ```
 
 Enable the time server on the compute node:
 
 ```
 chroot $CHROOT systemctl enable ntpd 
-echo "server MASTER_INTERNAL_IP" >> $CHROOT/etc/ntp.conf
+echo "server INTERNAL_IP" >> $CHROOT/etc/ntp.conf
 ```
 
 There are a number of files that you may want to sync from the master to the compute node. xCAT handles this by reading from a synclist. We are going to place this file in `/install/custom/netboot`.
@@ -217,7 +214,7 @@ packimage centos7.6-ppc64le-netboot-compute
 Now, depending on how many compute nodes you would like to configure, the following command will vary.
 
 ```
-mkdef -t node COMPUTE_NODE_NAME groups=compute,all ip=COMPUTE_LOCAL_IP mac=COMPUTE_LOCAL_MAC netboot=petitboot \ arch=ppc64le bmc=COMPUTE_BMC_IP bmcpassword=0penBmc \ mgt=ipmi serialport=0 serialspeed=115200
+mkdef -t node COMPUTE_NODE_NAME groups=compute,all ip=COMPUTE_INTERNAL_IP mac=COMPUTE_INTERNAL_MAC netboot=petitboot \ arch=ppc64le bmc=COMPUTE_BMC_IP bmcpassword=0penBmc \ mgt=ipmi serialport=0 serialspeed=115200
 ```
 
 Before running this command, make sure to identify the local interface you would like to use on the compute node, as having the correct MAC address will matter as you set it up. In addition, having the BMC configured correctly is important as you can control the node's power from the master.
@@ -225,7 +222,7 @@ Before running this command, make sure to identify the local interface you would
 Add the master node's hostname to the xCAT database for network-wide name resolution.
 
 ```
-chdef -t site domain=MASTER_HOSTNAME
+chdef -t site domain=HOSTNAME
 ```
 
 Now, the following commands will configure the network records in preparation for the first boot of the compute node:
@@ -282,7 +279,7 @@ Install Munge on both the master and chroot environment:
 
 ```
 yum install munge munge-libs munge-devel
-yum install --installroot=$CHROOT munge munge-libs munge-devel
+yum install munge munge-libs munge-devel --installroot=$CHROOT
 ```
 
 Now we can start configuring the Munge set up. Create a secret key on the master node using `rng-tools`:
@@ -325,7 +322,7 @@ Install Slurm dependencies:
 ```
 yum install openssl openssl-devel pam-devel numactl numactl-devel hwloc hwloc-devel lua lua-devel readline-devel rrdtool-devel ncurses-devel man2html libibmad libibumad
 
-yum install --installroot=$CHROOT openssl openssl-devel pam-devel numactl numactl-devel hwloc hwloc-devel lua lua-devel readline-devel rrdtool-devel ncurses-devel man2html libibmad libibumad
+yum install openssl openssl-devel pam-devel numactl numactl-devel hwloc hwloc-devel lua lua-devel readline-devel rrdtool-devel ncurses-devel man2html libibmad libibumad --installroot=$CHROOT
 ```
 
 Because Slurm needs to be installed from source, it makes sense to create a temporary directory to store all the files:
@@ -352,7 +349,7 @@ yum install python36 perl-ExtUtils-MakeMaker
 Now, compile Slurm:
 
 ```
-rpmbuild -ta slurm-20.02.0.tar.bz2 slurm-20.02.0.tar.bz2
+rpmbuild -ta slurm-20.02.0.tar.bz2
 ```
 
 This should take a few minutes, and once it's done compiling, change into this directory: `cd /root/rpmbuild/RPMS/ppc64le/`. In here, you will find all the Slurm rpms that can be used for install with yum.
@@ -366,7 +363,7 @@ yum install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.
 Install Slurm onto the compute node (via chroot environment):
 
 ```
-yum --installroot=$CHROOT install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm
+yum install ./slurm-20.02.0-1.el7.ppc64le.rpm slurm-devel-20.02.0-1.el7.ppc64le.rpm slurm-perlapi-20.02.0-1.el7.ppc64le.rpm slurm-torque-20.02.0-1.el7.ppc64le.rpm slurm-slurmdbd-20.02.0-1.el7.ppc64le.rpm slurm-slurmd-20.02.0-1.el7.ppc64le.rpm --installroot=$CHROOT
 ```
 
 Enable Slurm on startup:
@@ -379,7 +376,7 @@ chroot $CHROOT systemctl enable slurmd
 After installing Slurm, you will need to configure its settings to match your environment. Luckily, the developers of the project have set up a [website](https://slurm.schedmd.com/configurator.easy.html) that allows you to generate a simple config file. For posterity, here is the one we are using at HPCC:
 
 ```
-SlurmctldHost=hpcc-power9
+SlurmctldHost=HOSTNAME
 
 MpiDefault=none
 ProctrackType=proctrack/pgid
@@ -403,7 +400,7 @@ SlurmctldLogFile=/var/log/slurmctld.log
 SlurmdLogFile=/var/log/slurmd.log
 
 # COMPUTE NODES
-NodeName=power9-compute-1 CPUs=128 Sockets=2 CoresPerSocket=16 ThreadsPerCore=4 State=UNKNOWN
+NodeName=COMPUTE_NODE_NAME CPUs=128 Sockets=2 CoresPerSocket=16 ThreadsPerCore=4 State=UNKNOWN
 PartitionName=main Nodes=power9-compute-1 Default=YES MaxTime=INFINITE State=UP
 ```
 
@@ -463,14 +460,14 @@ Now, we can install the software necessary to set up IB on both the master and c
 
 ```
 yum groupinstall "Infiniband Support"
-yum groupinstall --installroot=$CHROOT "Infiniband Support"
+yum groupinstall "Infiniband Support" --installroot=$CHROOT
 ```
 
 Install (optional) packages for network diagnosis:
 
 ```
 yum install infiniband-diags perftest gperf
-yum install --installroot=$CHROOT infiniband-diags perftest gperf
+yum install infiniband-diags perftest gperf --installroot=$CHROOT
 ```
 
 IB requires the `rdma` and `opensm` to begin at startup:
@@ -491,8 +488,8 @@ reboot
 After it restarts, verify the status of `rdma` and `opensm`:
 
 ```
-service rdma status
-service opensm status
+systemctl status rdma
+systemctl status opensm
 ```
 
 Check that the IB port is up and running using `ibhosts`, you should see an output similar to:
@@ -519,7 +516,7 @@ UUID=
 Restart the network, and run ifconfig. You should see the `ib0` interface with the correct IP Address, netmask, etc:
 
 ```
-service network restart
+systemctl restart network
 ifconfig
 ```
 
@@ -559,7 +556,7 @@ If you are going to be doing any programming in C-family programming languages, 
 
 ```
 yum groupinstall "Development Tools"
-yum groupinstall --installroot=$CHROOT "Development Tools"
+yum groupinstall "Development Tools" --installroot=$CHROOT 
 ```
 
 Now, we can install IBM's XL C/C++ for Linux toolkit, which contains "high-performance compilers that can be used for developing complex, computationally intensive programs, including interlanguage calls."
@@ -662,7 +659,7 @@ Here are the first dependencies for CUDA: `kernel`, `kernel-devel`, `kernel-tool
 Because the compute node and master node may have different kernel versions, you can install the packages to the compute similar to this:
 
 ```
-yum install --installroot=$CHROOT kernel-4.14.0-115.el7a.0.1.ppc64le kernel-devel-... kernel-tools-... kernel-tools-libs-... kernel-bootstrapper-...
+yum install kernel-4.14.0-115.el7a.0.1.ppc64le kernel-devel-... kernel-tools-... kernel-tools-libs-... kernel-bootstrapper-... --installroot=$CHROOT
 ```
 
 
@@ -693,7 +690,7 @@ Make sure that the file you download has the `.rpm` extension. Now, we can add t
 
 ```
 yum install ./nvidia-driver-local-repo-rhel7-440.33.01-1.0-1.ppc64le.rpm
-yum install --installroot=$CHROOT ./nvidia-driver-local-repo-rhel7-440.33.01-1.0-1.ppc64le.rpm
+yum install ./nvidia-driver-local-repo-rhel7-440.33.01-1.0-1.ppc64le.rpm --installroot=$CHROOT
 ```
 
 For this to work, be sure that you're in the same directory as the `.rpm` file or can locate it.
@@ -701,21 +698,21 @@ For this to work, be sure that you're in the same directory as the `.rpm` file o
 Install the NVIDIA GPU drivers:
 
 ```
-yum install nvidia-driver-latest-dkms
+yum install nvidia-driver-latest-dkms --installroot=$CHROOT
 ```
 
 Now that we have the NVIDIA drivers successfully installed, we can install CUDA. Download the CUDA repository at [this link](https://developer.nvidia.com/cuda-downloads?target_os=Linux&target_arch=ppc64le&target_distro=RHEL&target_version=7&target_type=rpmlocal), and as always, configure the options based on your own system. Install the repository:
 
 ```
 yum install ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm
-yum install --installroot=$CHROOT ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm
+yum install ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm --installroot=$CHROOT
 ```
 
 
 Install CUDA:
 
 ```
-yum install --installroot=$CHROOT cuda
+yum install cuda --installroot=$CHROOT
 ```
 
 Now, we need to make a couple changes to ensure that it will run correctly on POWER9 systems. xCAT includes a useful post-installation script to deal with these changes. It can be enabled by using the following commands:
@@ -825,6 +822,4 @@ If both of these programs run correctly, you have a fully functioning CUDA insta
 5. [xCAT - IBM XL Compilers](https://xcat-docs.readthedocs.io/en/latest/advanced/kit/hpc/software/compilers.html)
 
 ## TODO:
-- Make `service` and `systemctl` consistent throughout
-- fix yum commands
 - add the files to git root
