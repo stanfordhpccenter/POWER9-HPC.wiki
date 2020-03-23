@@ -822,6 +822,7 @@ If both of these programs run correctly, you have a fully functioning CUDA insta
 2. [Sloth Paradise - How to Install Slurm on CentOS 7 Cluster](https://www.slothparadise.com/how-to-install-slurm-on-centos-7-cluster/)
 3. [IBM - RHEL NVIDIA GPU Driver Installation Guide](https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__cudaSPUcuDNNNCCL)
 4. [xCAT - NVIDIA CUDA - RHEL 7.5](https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/)
+5. [xCAT - IBM XL Compilers](https://xcat-docs.readthedocs.io/en/latest/advanced/kit/hpc/software/compilers.html)
 
 ## TODO:
 - Make `service` and `systemctl` consistent throughout
