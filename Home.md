@@ -591,6 +591,7 @@ Because the compute node and master node may have different kernel versions, you
 yum install --installroot=$CHROOT kernel-4.14.0-115.el7a.0.1.ppc64le kernel-devel-... kernel-tools-... kernel-tools-libs-... kernel-bootstrapper-...
 ```
 
+
 Make sure to replace the correct the kernel version with the correct one for your compute node. If `yum` gives an error stating that the package for the kernel version cannot be found, you may need to install the packages from a different source. I googled `"kernel-4.14.0-115.el7a.0.1.ppc64le.rpm"` and was able to find a site that hosted all the RPM's I needed.
 
 Once the initial kernel dependencies are installed, we need to disable the udev memory auto-onlining rule, as it is necessary before installing NVIDIA components on POWER systems.
@@ -599,6 +600,7 @@ Once the initial kernel dependencies are installed, we need to disable the udev 
 cp $CHROOT/lib/udev/rules.d/40-redhat.rules $CHROOT/etc/udev/rules.d
 sed -i 's/SUBSYSTEM!="memory",.GOTO="memory_hotplug_end"/SUBSYSTEM=="", GOTO="memory_hotplug_end"/' $CHROOT/etc/udev/rules.d/40-redhat.rules
 ```
+
 
 After these initial steps, it's time to install the repository for NVIDIA packages for your system version.
 
@@ -634,6 +636,7 @@ Now that we have the NVIDIA drivers successfully installed, we can install CUDA.
 yum install ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm
 yum install --installroot=$CHROOT ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm
 ```
+
 
 Install CUDA:
 
