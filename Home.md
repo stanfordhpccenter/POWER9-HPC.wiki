@@ -675,6 +675,7 @@ lsdef -t osimage -o centos7.6-ppc64le-netboot-compute -i exlist
 cp /opt/xcat/share/xcat/netboot/centos/compute.centos7.exlist /install/custom/netboot/compute.exlist
 chdef -t osimage -o centos7.6-ppc64le-netboot-compute exlist="/install/custom/netboot/compute.exlist" 
 
+groupinstall chroot development tools
 
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
