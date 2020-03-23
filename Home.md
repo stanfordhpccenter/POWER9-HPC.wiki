@@ -555,10 +555,80 @@ If you don't receive any output or get connection/timeout errors, be sure to rev
 
 ## C/C++ Compiler
 
+If you are going to be doing any programming in C-family programming languages, you are doing to want the `Development Tools` group from yum to be installed. It includes `gcc`, `make`, and other useful programs for compilation.
+
 ```
 yum groupinstall "Development Tools"
 yum groupinstall --installroot=$CHROOT "Development Tools"
 ```
+
+Now, we can install IBM's XL C/C++ for Linux toolkit, which contains "high-performance compilers that can be used for developing complex, computationally intensive programs, including interlanguage calls."
+
+On the master node, create a temporary directory and change into it:
+
+```
+mkdir /tmp/xlc
+cd /tmp/xlc
+```
+
+Download the compiler from [this site](https://www.ibm.com/us-en/marketplace/xl-cpp-linux-compiler-power):
+
+```
+wget https://iwm.dhe.ibm.com/sdfdl/1v2/regs2/ca0g3632/CE/Xa.2/Xb.W5f2_Bc3N5i43w__5I0b9BcxKy3jEKUMobhdst9udYM/Xc.IBM_XL_C_CPP_V16.1.1.3_LINUX_COMMUNITY.tar.gz/Xd./Xf.LPr.F1az/Xg.10640456/Xi.swg-xlcfl/XY.regsrvs/XZ.4BypvuMeQ6Y4DPEracL7ss7GFLc/IBM_XL_C_CPP_V16.1.1.3_LINUX_COMMUNITY.tar.gz
+```
+
+Extract the files and create a folder inside `/tmp/xlc`:
+
+```
+tar xvf IBM_XL_C_CPP_V16.1.1.3_LINUX_COMMUNITY.tar.gz
+mkdir /tmp/xlc/rpms
+```
+
+Move the rpms to the new folder:
+
+```
+mv images/littleEndian/rhel/* rpms/
+```
+
+Before going forward, one small change needs to be made to the name of a package:
+
+```
+mv rpms/xlc-license-community.16.1.1-16.1.1.3-190426.ppc64le.rpm rpms/xlc-license.16.1.1-16.1.1.3-190426.ppc64le.rpm
+```
+
+Download the [xCAT kit](https://xcat.org/files/kits/hpckits/) for this specific compiler:
+
+```
+wget https://xcat.org/files/kits/hpckits/2.14/rhels7.6/xlc-16.1.1-1-ppc64le.NEED_PRODUCT_PKGS.tar.bz2
+```
+
+Build the kit using `buildkit`:
+
+```
+buildkit addpkgs xlc-16.1.1-1-ppc64le.NEED_PRODUCT_PKGS.tar.bz2 --pkgdir rpms/
+```
+
+Once that command finishes, there should be a file named `xlc-16.1.1-1-ppc64le.tar.bz2` in the directory. Add it to the xCAT database:
+
+```
+addkit xlc-16.1.1-1-ppc64le.tar.bz2
+```
+
+Add the kit to the compute image:
+
+```
+addkitcomp --adddeps -i centos7.6-ppc64le-netboot-compute xlc.rte-compute-16.1.1-1-rhels-7-ppc64le -f
+```
+
+Apply changes:
+
+```
+packimage centos7.6-ppc64le-netboot-compute
+rpower compute reset
+```
+
+
+That's it! IBM's XL C/C++ compilers are ready for use.
 
 ## CUDA Support
 
