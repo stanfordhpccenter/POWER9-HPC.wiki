@@ -658,16 +658,18 @@ EOF
 chdef -t osimage centos7.6-ppc64le-netboot-compute postinstall=/install/custom/netboot/compute.postinstall
 ```
 
-Finally, enable the `nvidia-persistenced` daemon on startup for the compute node:
+Finally, enable the `nvidia-persistenced` daemon on startup for the compute node and add a `PATH` definition for CUDA commands:
 
 ```
 chroot $CHROOT systemctl enable nvidia-persistenced
+echo "export PATH=/usr/local/cuda-10.2/bin:/usr/local/cuda-10.2/NsightCompute-2019.1${PATH:+:${PATH}}" >> $CHROOT/root/.bashrc
 ```
 
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
 2. [Sloth Paradise - How to Install Slurm on CentOS 7 Cluster](https://www.slothparadise.com/how-to-install-slurm-on-centos-7-cluster/)
 3. [IBM - RHEL NVIDIA GPU Driver Installation Guide](https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__cudaSPUcuDNNNCCL)
+4. [xCAT - NVIDIA CUDA: Create osimage definitions - RHEL 7.5](https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/osimage/rhels.html)
 
 ## TODO:
 - Make `service` and `systemctl` consistent throughout
