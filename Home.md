@@ -263,11 +263,11 @@ Now you can create the users that Slurm, and a dependency (Munge, which handles 
 ```
 export MUNGEUSER=1001
 groupadd -g $MUNGEUSER munge
-useradd  -m -c "MUNGE Uid 'N' Gid Emporium" -d /var/lib/munge -u $MUNGEUSER -g munge  -s /sbin/nologin munge
+useradd -m -c "MUNGE Uid 'N' Gid Emporium" -d /var/lib/munge -u $MUNGEUSER -g munge -s /sbin/nologin munge
 
 export SLURMUSER=1002
 groupadd -g $SLURMUSER slurm
-useradd  -m -c "SLURM workload manager" -d /var/lib/slurm -u $SLURMUSER -g slurm  -s /bin/bash slurm
+useradd -m -c "SLURM workload manager" -d /var/lib/slurm -u $SLURMUSER -g slurm -s /bin/bash slurm
 ```
 
 Depending on how GIDs are allocated on the system, you may need to modify `MUNGEUSER` and `SLURMUSER`. Check which GIDs are being currently used, run `getent group`.
