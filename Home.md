@@ -12,7 +12,7 @@ In this article, I will cover everything from installing the OS to configuring o
 5. [Configuring xCAT Environment](#Configuring-xCAT-Environment)
 6. [Installing the Slurm Job Scheduler](#Installing-the-Slurm-Job-Scheduler)
 7. [Adding Infiniband Support](#Adding-Infiniband-Support)
-8. [C/C++ Compilers](#C/C++-Compilers)
+8. [C/C++ Compiler](#C/C++-Compiler)
 9. [CUDA Support](#CUDA-Support)
 
 ## Introduction
@@ -554,9 +554,86 @@ ping 192.168.1.2
 
 If you don't receive any output or get connection/timeout errors, be sure to revisit the above instructions and debug any issues.
 
+## C/C++ Compiler
+
+## CUDA Support
+
+If your compute node has GPUs, they are a very powerful tool when performing certain tasks, and NVIDIA's CUDA platform is extremely useful in this regard.
+
+First, `ssh` into your compute node(s) and verify that there are GPUs installed:
+
+```
+lscpi | grep NVIDIA
+```
+
+Similar output expected:
+
+```
+0004:04:00.0 3D controller: NVIDIA Corporation GV100GL [Tesla V100 SXM2 32GB] (rev a1)
+0004:05:00.0 3D controller: NVIDIA Corporation GV100GL [Tesla V100 SXM2 32GB] (rev a1)
+0035:03:00.0 3D controller: NVIDIA Corporation GV100GL [Tesla V100 SXM2 32GB] (rev a1)
+0035:04:00.0 3D controller: NVIDIA Corporation GV100GL [Tesla V100 SXM2 32GB] (rev a1)
+```
+
+To perform the next installation instructions, you will need to note the kernel version of the compute node, which outputs with this command:
+
+```
+uname -r
+```
+
+Now, go back to the master node. We need to install some packages on the chroot environment.
+
+Here are the first dependencies for CUDA: `kernel`, `kernel-devel`, `kernel-tools`, `kernel-tools-libs`, and `kernel-bootstrapper`.
+
+Because the compute node and master node may have different kernel versions, you can install the packages to the compute similar to this:
+
+```
+yum install --installroot=$CHROOT kernel-4.14.0-115.el7a.0.1.ppc64le kernel-devel-... kernel-tools-... kernel-tools-libs-... kernel-bootstrapper-...
+```
+
+Make sure to replace the correct the kernel version with the correct one for your compute node. If `yum` gives an error stating that the package for the kernel version cannot be found, you may need to install the packages from a different source. I googled `"kernel-4.14.0-115.el7a.0.1.ppc64le.rpm"` and was able to find a site that hosted all the RPM's I needed.
+
+Once the initial kernel dependencies are installed, we need to disable the udev memory auto-onlining rule, as it is necessary before installing NVIDIA components on POWER systems.
+
+```
+cp $CHROOT/lib/udev/rules.d/40-redhat.rules $CHROOT/etc/udev/rules.d
+sed -i 's/SUBSYSTEM!="memory",.GOTO="memory_hotplug_end"/SUBSYSTEM=="", GOTO="memory_hotplug_end"/' $CHROOT/etc/udev/rules.d/40-redhat.rules
+```
+
+After these initial steps, it's time to install the repository for NVIDIA packages for your system version.
+
+> Download the NVIDIA GPU driver:
+> - Go to NVIDIA Driver Download.
+> - Select Product Type: **Tesla**.
+> - Select Product Series: **P-Series** (for Tesla P100) or **V-Series** (for Tesla V100).
+> - Select Product: **Tesla P100** or **Tesla V100**.
+> - Select Operating System, click **Show all Operating Systems**, then choose the appropriate value:
+> - **Linux POWER LE RHEL 7**
+> - Select CUDA Toolkit: **10.2**.
+> - Click **SEARCH** to go to the download link.
+> - Click **Download** to download the driver.
+
+Make sure that the file you download has the `.rpm` extension. Now, we can add the repository to both the master node and the chroot environment:
+
+```
+yum install ./nvidia-driver-local-repo-rhel7-440.33.01-1.0-1.ppc64le.rpm
+yum install --installroot=$CHROOT ./nvidia-driver-local-repo-rhel7-440.33.01-1.0-1.ppc64le.rpm
+```
+
+For this to work, be sure that you're in the same directory as the `.rpm` file or can locate it.
+
+Install the NVIDIA GPU drivers:
+
+```
+yum install nvidia-driver-latest-dkms
+```
+
+
+
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
 2. [Sloth Paradise - How to Install Slurm on CentOS 7 Cluster](https://www.slothparadise.com/how-to-install-slurm-on-centos-7-cluster/)
+3. [IBM - RHEL NVIDIA GPU Driver Installation Guide](https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__cudaSPUcuDNNNCCL)
 
 ## TODO:
 - Make `service` and `systemctl` consistent throughout
