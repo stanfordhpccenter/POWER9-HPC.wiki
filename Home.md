@@ -756,3 +756,4 @@ If both of these programs run correctly, you have a fully functioning CUDA insta
 ## TODO:
 - Make `service` and `systemctl` consistent throughout
 - fix yum commands
+- add the files to git root
