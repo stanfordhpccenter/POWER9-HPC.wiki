@@ -202,7 +202,7 @@ There are a number of files that you may want to sync from the master to the com
 
 ```
 mkdir -p /install/custom/netboot
-chdef -t osimage -o  centos7.6-ppc64le-netboot-compute synclists="/install/custom/netboot/compute.synclist" 
+chdef -t osimage -o centos7.6-ppc64le-netboot-compute synclists="/install/custom/netboot/compute.synclist" 
 echo "/etc/passwd -> /etc/passwd" >> /install/custom/netboot/compute.synclist 
 echo "/etc/group -> /etc/group" >> /install/custom/netboot/compute.synclist 
 echo "/etc/shadow -> /etc/shadow" >> /install/custom/netboot/compute.synclist 
@@ -670,6 +670,11 @@ Apply changes:
 packimage centos7.6-ppc64le-netboot-compute
 rpower compute reset
 ```
+
+lsdef -t osimage -o centos7.6-ppc64le-netboot-compute -i exlist
+cp /opt/xcat/share/xcat/netboot/centos/compute.centos7.exlist /install/custom/netboot/compute.exlist
+chdef -t osimage -o centos7.6-ppc64le-netboot-compute exlist="/install/custom/netboot/compute.exlist" 
+
 
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
