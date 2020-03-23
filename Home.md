@@ -555,7 +555,7 @@ If you don't receive any output or get connection/timeout errors, be sure to rev
 
 ## C/C++ Compiler
 
-``
+```
 yum groupinstall "Development Tools"
 yum groupinstall --installroot=$CHROOT "Development Tools"
 ```
