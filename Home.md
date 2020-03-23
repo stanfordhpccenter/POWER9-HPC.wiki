@@ -628,7 +628,38 @@ Install the NVIDIA GPU drivers:
 yum install nvidia-driver-latest-dkms
 ```
 
+Now that we have the NVIDIA drivers successfully installed, we can install CUDA. Download the CUDA repository at [this link](https://developer.nvidia.com/cuda-downloads?target_os=Linux&target_arch=ppc64le&target_distro=RHEL&target_version=7&target_type=rpmlocal), and as always, configure the options based on your own system. Install the repository:
 
+```
+yum install ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm
+yum install --installroot=$CHROOT ./cuda-repo-rhel7-10-2-local-10.2.89-440.33.01-1.0-1.ppc64le.rpm
+```
+
+Install CUDA:
+
+```
+yum install --installroot=$CHROOT cuda
+```
+
+Now, we need to make a couple changes to ensure that it will run correctly on POWER9 systems. xCAT includes a useful post-installation script to deal with these changes. It can be enabled by using the following commands:
+
+```
+mkdir -p /install/custom/netboot/rh
+cp /opt/xcat/share/xcat/netboot/rh/compute.rhels7.ppc64le.postinstall /install/custom/netboot/compute.postinstall
+
+cat >>/install/custom/netboot/compute.postinstall <<-EOF
+
+/install/postscripts/cuda_power9_setup
+EOF
+
+chdef -t osimage centos7.6-ppc64le-netboot-compute postinstall=/install/custom/netboot/compute.postinstall
+```
+
+Finally, enable the `nvidia-persistenced` daemon on startup for the compute node:
+
+```
+chroot $CHROOT systemctl enable nvidia-persistenced
+```
 
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
