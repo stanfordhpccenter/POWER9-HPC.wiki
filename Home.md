@@ -555,6 +555,11 @@ If you don't receive any output or get connection/timeout errors, be sure to rev
 
 ## C/C++ Compiler
 
+``
+yum groupinstall "Development Tools"
+yum groupinstall --installroot=$CHROOT "Development Tools"
+```
+
 ## CUDA Support
 
 If your compute node has GPUs, they are a very powerful tool when performing certain tasks, and NVIDIA's CUDA platform is extremely useful in this regard.
@@ -664,6 +669,30 @@ chroot $CHROOT systemctl enable nvidia-persistenced
 echo "export PATH=/usr/local/cuda-10.2/bin:/usr/local/cuda-10.2/NsightCompute-2019.1${PATH:+:${PATH}}" >> $CHROOT/root/.bashrc
 ```
 
+Before applying the changes, we need to modify one last option in the xCAT configuration. We will need to compile some programs in order to use CUDA, so it is imperative that all compilers are properly configured. We already installed the basic development tools and IBM's additional C/C++ compilers, but there is an additional step. For some reason, xCAT prevents the `/usr/include` directory, which stores important header files, from being built into the compute image. To reverse this, first identify xCAT's 'exclude' file:
+
+```
+lsdef -t osimage -o centos7.6-ppc64le-netboot-compute -i exlist
+```
+
+My exclude file is stored at `/opt/xcat/share/xcat/netboot/centos/compute.centos7.exlist`. Let's copy it to a new location so we can make modifications:
+
+```
+cp /opt/xcat/share/xcat/netboot/centos/compute.centos7.exlist /install/custom/netboot/compute.exlist
+```
+
+Now, edit the new file using your favorite editor, and you should see a line that looks like:
+
+```
+./usr/include*
+```
+
+Remove that line, and make the file the new exclude file for the current image:
+
+```
+chdef -t osimage -o centos7.6-ppc64le-netboot-compute exlist="/install/custom/netboot/compute.exlist" 
+```
+
 Apply changes:
 
 ```
@@ -671,17 +700,59 @@ packimage centos7.6-ppc64le-netboot-compute
 rpower compute reset
 ```
 
-lsdef -t osimage -o centos7.6-ppc64le-netboot-compute -i exlist
-cp /opt/xcat/share/xcat/netboot/centos/compute.centos7.exlist /install/custom/netboot/compute.exlist
-chdef -t osimage -o centos7.6-ppc64le-netboot-compute exlist="/install/custom/netboot/compute.exlist" 
+Once the compute powers up again, we can verify the CUDA installation:
 
-groupinstall chroot development tools
+```
+cat /proc/driver/nvidia/version
+```
+
+Outputs:
+
+```
+NVRM version: NVIDIA UNIX ppc64le Kernel Module  440.33.01  Wed Nov 13 00:09:08 UTC 2019
+GCC version:  gcc version 4.8.5 20150623 (Red Hat 4.8.5-39) (GCC)
+```
+
+And:
+
+```
+nvcc -V
+```
+
+Outputs: 
+
+```
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2019 NVIDIA Corporation
+Built on Thu_Oct_24_17:58:26_PDT_2019
+Cuda compilation tools, release 10.2, V10.2.89
+```
+
+If you want to verify that CUDA runs correctly:
+
+```
+cd ~
+cuda-install-samples-10.2.sh .
+cd NVIDIA_CUDA-10.2_Samples
+make
+```
+
+Once it is done compiling, you can run a few of the programs that it created:
+
+```
+~/NVIDIA_CUDA-10.2_Samples/bin/ppc64le/linux/release/deviceQuery
+~/NVIDIA_CUDA-10.2_Samples/bin/ppc64le/linux/release/bandwidthTest
+```
+
+If both of these programs run correctly, you have a fully functioning CUDA installation. Congrats!
+
 
 ### Sources
 1. [Sloth Paradise - Setting Up Infiniband in Centos 6.7](https://www.slothparadise.com/setting-infiniband-centos-6-7/)
 2. [Sloth Paradise - How to Install Slurm on CentOS 7 Cluster](https://www.slothparadise.com/how-to-install-slurm-on-centos-7-cluster/)
 3. [IBM - RHEL NVIDIA GPU Driver Installation Guide](https://www.ibm.com/support/knowledgecenter/en/SS5SF7_1.7.0/navigation/wmlce_setupRHEL.html#wmlce_setupRHEL__cudaSPUcuDNNNCCL)
-4. [xCAT - NVIDIA CUDA: Create osimage definitions - RHEL 7.5](https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/osimage/rhels.html)
+4. [xCAT - NVIDIA CUDA - RHEL 7.5](https://xcat-docs.readthedocs.io/en/stable/advanced/gpu/nvidia/)
 
 ## TODO:
 - Make `service` and `systemctl` consistent throughout
+- fix yum commands
