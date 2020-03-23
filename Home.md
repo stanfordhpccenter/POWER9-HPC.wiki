@@ -426,7 +426,6 @@ chown slurm: /var/log/slurmctld.log
 touch /var/log/slurm_jobacct.log /var/log/slurm_jobcomp.log
 chown slurm: /var/log/slurm_jobacct.log /var/log/slurm_jobcomp.log
 ```
-** ON CHROOT **
 
 Now for the chroot environment:
 
@@ -663,6 +662,13 @@ Finally, enable the `nvidia-persistenced` daemon on startup for the compute node
 ```
 chroot $CHROOT systemctl enable nvidia-persistenced
 echo "export PATH=/usr/local/cuda-10.2/bin:/usr/local/cuda-10.2/NsightCompute-2019.1${PATH:+:${PATH}}" >> $CHROOT/root/.bashrc
+```
+
+Apply changes:
+
+```
+packimage centos7.6-ppc64le-netboot-compute
+rpower compute reset
 ```
 
 ### Sources
